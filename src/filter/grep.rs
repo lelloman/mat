@@ -148,8 +148,7 @@ pub fn grep_filter(document: &Document, options: &GrepOptions) -> Document {
             result_lines.push(Line::separator());
         }
 
-        for i in start..end {
-            let original_line = &document.lines[i];
+        for (i, original_line) in document.lines.iter().enumerate().take(end).skip(start) {
             let is_match = matches.peek() == Some(&i);
             if is_match {
                 matches.next();

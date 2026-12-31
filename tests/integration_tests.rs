@@ -44,7 +44,10 @@ fn run_mat_with_stdin(args: &[&str], stdin: &str) -> (String, String, i32) {
         .expect("Failed to execute mat");
 
     if let Some(mut stdin_handle) = child.stdin.take() {
-        stdin_handle.write_all(stdin.as_bytes()).unwrap();
+        // mat may exit without reading its input, e.g. on a usage error.
+        if let Err(e) = stdin_handle.write_all(stdin.as_bytes()) {
+            assert_eq!(e.kind(), std::io::ErrorKind::BrokenPipe);
+        }
     }
 
     let output = child.wait_with_output().expect("Failed to wait on mat");
