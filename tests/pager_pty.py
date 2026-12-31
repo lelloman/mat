@@ -138,6 +138,13 @@ class Pager:
         fcntl.ioctl(self.master, termios.TIOCSWINSZ, struct.pack("HHHH", height, width, 0, 0))
         os.kill(self.process.pid, signal.SIGWINCH)
 
+    def drain_until_exit(self, seconds):
+        # macOS does not let a process finish exiting while its terminal output is unread.
+        deadline = time.monotonic() + seconds
+        while self.process.poll() is None and time.monotonic() < deadline:
+            self.pump()
+        return self.process.poll() is not None
+
     def close(self):
         if self.closed:
             return
@@ -145,11 +152,10 @@ class Pager:
         try:
             if self.process.poll() is None:
                 self.send("q")
-                try:
-                    self.process.wait(timeout=2)
-                except subprocess.TimeoutExpired:
+                if not self.drain_until_exit(2):
                     self.process.kill()
-                    self.process.wait()
+                    if not self.drain_until_exit(5):
+                        raise AssertionError("mat did not exit after being killed")
             assert self.process.returncode == 0, self.output[-2000:]
         finally:
             os.close(self.master)
