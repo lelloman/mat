@@ -28,7 +28,7 @@ thiserror = "2"
 unicode-width = "0.2"
 unicode-segmentation = "1.12"
 encoding_rs = "0.8"
-notify = "8.2"
+notify = "9.0"
 
 [build-dependencies]
 syntect = { version = "5.3", default-features = false, features = ["parsing", "default-syntaxes", "yaml-load", "dump-create", "regex-fancy"] }
